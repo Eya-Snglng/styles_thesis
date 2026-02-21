@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Dog Disease Predictor</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <!-- Top contact bar -->
+    <div class="top-contact-bar">
+        <div class="container">
+            <div class="contact-info contact-left">
+                <span class="phone">+63 908 652 8527</span>
+                <span class="email">support@dogpredictor.com</span>
+            </div>
+            <div class="contact-info contact-right">
+                <span class="location">4107 Pet Care St, Dasma City, Cavite</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'dashboard' %}" class="navbar-brand">Dog Disease Predictor</a>
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="{% url 'google_form' %}">Home</a></li>
+                <li><a class="nav-link active" href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li><a class="nav-link" href="{% url 'about' %}">About Us</a></li>
+                <li><a class="nav-link" href="{% url 'contact' %}">Contact Us</a></li>
+            </ul>
+            <div class="navbar-actions">
+                <span class="navbar-text">Welcome, {{ user.username }}</span>
+                <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard content -->
+    <section class="container" style="padding: 2rem 0;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+            <!-- Main content -->
+            <div>
+                <h1 style="margin-bottom: 2rem;">Your Prediction History</h1>
+                
+                {% if sessions %}
+                    {% for session in sessions %}
+                    <div class="card" style="margin-bottom: 1.5rem;">
+                        <div class="card-body">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap;">
+                                <div style="flex: 1;">
+                                    <h3 style="color: var(--deep-charcoal); margin-bottom: 0.75rem;">
+                                        {% if session.breed %}
+                                            {{ session.breed.name }}
+                                        {% else %}
+                                            Unknown Breed
+                                        {% endif %}
+                                    </h3>
+                                    <p style="color: var(--muted-text); margin-bottom: 0.5rem;">
+                                        <strong>Date:</strong> {{ session.created_at|date:"F d, Y H:i" }}
+                                    </p>
+                                    {% if session.predictionresult %}
+                                    <p style="color: var(--muted-text); margin-bottom: 0.5rem;">
+                                        <strong>Diagnosis:</strong>
+                                        <span class="badge bg-primary" style="margin-left: 0.5rem;">
+                                            {{ session.predictionresult.primary_disease }}
+                                        </span>
+                                    </p>
+                                    <p style="color: var(--muted-text); margin-bottom: 0;">
+                                        <strong>Confidence:</strong>
+                                        {{ session.predictionresult.confidence|floatformat:1 }}%
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                <div style="text-align: right;">
+                                    {% if session.predictionresult %}
+                                    <a href="{% url 'generate_pdf' session.session_id %}" class="btn btn-success" style="margin-bottom: 0.5rem; display: inline-block;">
+                                        Download PDF
+                                    </a>
+                                    {% endif %}
+                                    <p style="margin: 0; font-size: 0.85rem; color: var(--muted-text);">
+                                        ID: {{ session.session_id }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <h3 style="margin-bottom: 1rem;">No assessments yet!</h3>
+                        <p style="margin-bottom: 1.5rem;">You haven't completed any health assessments yet.</p>
+                        <a href="{% url 'google_form' %}" class="btn btn-primary">
+                            Start Your First Assessment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 style="margin: 0;">Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <a href="{% url 'google_form' %}" class="btn btn-primary" style="width: 100%; margin-bottom: 1.5rem;">
+                            New Health Assessment
+                        </a>
+                        <div>
+                            <h4 style="color: var(--deep-charcoal); margin-bottom: 1rem;">Your Statistics</h4>
+                            <p style="color: var(--muted-text); margin-bottom: 0.5rem;">
+                                <strong>Total Assessments:</strong> {{ sessions|length }}
+                            </p>
+                            <p style="color: var(--muted-text); margin-bottom: 0;">
+                                <strong>Member since:</strong> {{ user.date_joined|date:"M Y" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Dog Disease Predictor</h4>
+                    <p>A friendly companion to help you understand your dog's health.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'google_form' %}">Home</a></li>
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="mailto:support@dogpredictor.com">support@dogpredictor.com</a></li>
+                        <li><a href="tel:+639086528527">+63 908 652 8527</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; {{ now|date:"Y" }} Dog Disease Predictor. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

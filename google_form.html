@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dog Disease Predictor - Symptom Checker</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <!-- Top contact bar -->
+    <div class="top-contact-bar">
+        <div class="container">
+            <div class="contact-info contact-left">
+                <span class="phone">+63 908 652 8527</span>
+                <span class="email">support@dogpredictor.com</span>
+            </div>
+            <div class="contact-info contact-right">
+                <span class="location">4107 Pet Care St, Dasma City, Cavite</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'google_form' %}" class="navbar-brand">Dog Disease Predictor</a>
+            <ul class="navbar-nav">
+                <li><a class="nav-link active" href="{% url 'google_form' %}">Home</a></li>
+                <li><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li><a class="nav-link" href="{% url 'about' %}">About Us</a></li>
+                <li><a class="nav-link" href="{% url 'contact' %}">Contact Us</a></li>
+            </ul>
+            <div class="navbar-actions">
+                {% if user.is_authenticated %}
+                    <span class="navbar-text">Welcome, {{ user.username }}</span>
+                    <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    <a class="nav-link" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero section -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <div class="hero-left">
+                <span class="hero-label">Dog Disease Predictor</span>
+                <h1 class="hero-title">If animals could talk, they'd talk about us!</h1>
+                <p class="hero-description">
+                    A soft, friendly health checker for your best friend. Share a few details
+                    about your dog and we'll help you understand what their symptoms might be saying.
+                </p>
+                <button class="hero-button" type="button"
+                        onclick="document.getElementById('prediction-form').scrollIntoView({ behavior: 'smooth' });">
+                    Start Assessment
+                </button>
+            </div>
+                <div class="hero-right">
+                <div class="hero-frame">
+                    <img src="https://images.unsplash.com/photo-1583511655826-05700d52f4d9?q=80&w=688&auto=format&fit=crop" alt="Happy dog" class="hero-dog">
+                    <div class="hero-paw paw-1">🐾</div>
+                    <div class="hero-paw paw-2">🐾</div>
+                    <div class="hero-paw paw-3">🐾</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Logged-in info + form -->
+    <section class="container form-container">
+        {% if user.is_authenticated %}
+        <div class="user-info">
+            <strong>You are logged in as {{ user.username }}</strong>
+            <p>Your predictions will be saved to your account and you can download PDF reports.</p>
+        </div>
+        {% else %}
+        <div class="user-info">
+            <strong>You are not logged in</strong>
+            <p>
+                <a href="{% url 'register' %}" class="btn btn-outline-primary">Create an account</a>
+                to save your prediction history and access PDF reports anytime.
+            </p>
+        </div>
+        {% endif %}
+
+        <div class="section">
+            <h2 class="section-title">Basic Information</h2>
+            <form method="POST" id="prediction-form">
+            {% csrf_token %}
+
+            <!-- Basic Information Section -->
+            <div class="section">
+                <div class="section-title">Basic Information</div>
+
+                <div class="form-group">
+                    <label for="breed" class="required">Dog Breed</label>
+                    <select id="breed" name="breed" required>
+                        <option value="">Select Breed</option>
+                        {% for breed in breeds %}
+                            <option value="{{ breed }}">{{ breed }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="age" class="required">Age (months)</label>
+                        <input type="number" id="age" name="age" min="1" max="240" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight" class="required">Weight (kg)</label>
+                        <input type="number" id="weight" name="weight" min="1" max="100" step="0.1" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lifestyle Section -->
+            <div class="section">
+                <div class="section-title">Lifestyle &amp; Environment</div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="diet" class="required">Diet</label>
+                        <select id="diet" name="diet" required>
+                            <option value="">Select Diet</option>
+                            {% for diet in diets %}
+                                <option value="{{ diet }}">{{ diet }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="environment" class="required">Environment</label>
+                        <select id="environment" name="environment" required>
+                            <option value="">Select Environment</option>
+                            {% for env in environments %}
+                                <option value="{{ env }}">{{ env }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="weather" class="required">Recent Weather</label>
+                        <select id="weather" name="weather" required>
+                            <option value="">Select Weather</option>
+                            {% for weather in weather_options %}
+                                <option value="{{ weather }}">{{ weather }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kapon" class="required">Spayed/Neutered</label>
+                        <select id="kapon" name="kapon" required>
+                            <option value="">Select</option>
+                            {% for kapon in kapon_options %}
+                                <option value="{{ kapon }}">{{ kapon }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="vaccination" class="required">Vaccination Status</label>
+                    <select id="vaccination" name="vaccination" required>
+                        <option value="">Select Vaccination</option>
+                        {% for vaccine in vaccination_options %}
+                            <option value="{{ vaccine }}">{{ vaccine }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Symptoms Section -->
+            <div class="section">
+                <div class="section-title">Symptoms Checklist</div>
+                <p class="cta-note">Check at least 10 to 15 symptoms that apply to your dog.</p>
+
+                <div class="checkbox-group">
+                    {% for symptom in symptoms %}
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="symptom_{{ forloop.counter }}" name="symptoms" value="{{ symptom }}">
+                            <label for="symptom_{{ forloop.counter }}">{{ symptom }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Save Information Note -->
+            {% if user.is_authenticated %}
+            <div class="alert alert-info">
+                <strong>This assessment will be saved to your account.</strong>
+                <p class="mb-0">You can view this prediction later in your dashboard and download a PDF report.</p>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <strong>Want to save your predictions?</strong>
+                <p class="mb-0">
+                    <a href="{% url 'register' %}">Create a free account</a> to save your assessment history
+                    and access PDF reports anytime.
+                </p>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="submit-btn">Get Disease Prediction</button>
+        </form>
+
+        <div class="action-row" style="margin-top: 1.5rem;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">View My Assessment History</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-primary">Already have an account? Login</a>
+            {% endif %}
+        </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Dog Disease Predictor</h4>
+                    <p>A friendly companion to help you understand your dog's health.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'google_form' %}">Home</a></li>
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="mailto:support@dogpredictor.com">support@dogpredictor.com</a></li>
+                        <li><a href="tel:+639086528527">+63 908 652 8527</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; {{ now|date:"Y" }} Dog Disease Predictor. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Result - Dog Disease Predictor</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <!-- Top contact bar -->
+    <div class="top-contact-bar">
+        <div class="container">
+            <div class="contact-info contact-left">
+                <span class="phone">+63 908 652 8527</span>
+                <span class="email">support@dogpredictor.com</span>
+            </div>
+            <div class="contact-info contact-right">
+                <span class="location">4107 Pet Care St, Dasma City, Cavite</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'google_form' %}" class="navbar-brand">Dog Disease Predictor</a>
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="{% url 'google_form' %}">Home</a></li>
+                <li><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li><a class="nav-link" href="{% url 'about' %}">About Us</a></li>
+                <li><a class="nav-link" href="{% url 'contact' %}">Contact Us</a></li>
+            </ul>
+            <div class="navbar-actions">
+                {% if user.is_authenticated %}
+                    <span class="navbar-text">Welcome, {{ user.username }}</span>
+                    <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    <a class="nav-link" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Result content -->
+    <section class="container">
+        <div class="result-card">
+            <h1>Prediction Result</h1>
+            
+            <!-- User Status Message -->
+            {% if user.is_authenticated %}
+            <div class="alert alert-success">
+                <strong>Saved to your account!</strong> This prediction has been stored in your dashboard.
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <strong>Create an account to save your predictions!</strong>
+                <a href="{% url 'register' %}">Register now</a> to access your history and download PDF reports anytime.
+            </div>
+            {% endif %}
+            
+            <!-- Primary Prediction -->
+            <div class="result-card-soft" style="margin-top: 2rem;">
+                <h2 style="color: var(--primary-orange); margin-bottom: 1rem;">Primary Prediction</h2>
+                <div class="success">
+                    <h3 style="margin-bottom: 0.5rem;">{{ prediction.primary_disease }}</h3>
+                    <p style="margin: 0;"><strong>Confidence:</strong> {{ prediction.confidence|floatformat:1 }}%</p>
+                </div>
+            </div>
+            
+            <!-- Top Predictions -->
+            <div class="result-card-soft" style="margin-top: 1.5rem;">
+                <h2 style="color: var(--primary-orange); margin-bottom: 1rem;">Top Predictions</h2>
+                <ul>
+                    {% for pred in prediction.top_predictions %}
+                        {% if pred.disease %}
+                            <li><strong>{{ pred.disease }}</strong> ({{ pred.confidence|floatformat:1 }}%)</li>
+                        {% else %}
+                            <li>{{ pred }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Symptoms Checked -->
+            <div class="result-card-soft" style="margin-top: 1.5rem;">
+                <h2 style="color: var(--primary-orange); margin-bottom: 1rem;">Symptoms Checked</h2>
+                <div class="symptom-list">
+                    {% for symptom in symptoms_checked %}
+                        <span class="symptom-tag">{{ symptom }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- PDF Download Section -->
+            <div class="pdf-section" style="margin-top: 2rem;">
+                <h3 style="color: var(--primary-orange); margin-bottom: 0.5rem;">Download PDF Report</h3>
+                <p style="margin-bottom: 1rem;">Get a detailed report of this assessment that you can save or share with your veterinarian.</p>
+                <a href="{% url 'generate_pdf' session_id %}" class="btn btn-success">
+                    Download PDF Report
+                </a>
+                <p style="margin-top: 0.75rem; margin-bottom: 0; color: var(--muted-text); font-size: 0.9rem;">
+                    Includes all symptoms, predictions, and assessment details
+                </p>
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="action-row" style="margin-top: 2.5rem;">
+                <a href="{% url 'google_form' %}" class="btn btn-primary">
+                    Start New Prediction
+                </a>
+                
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                        View My Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">
+                        Create Account
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Session Info -->
+            <div class="result-card-soft" style="margin-top: 2rem; padding: 1rem;">
+                <p style="margin: 0; font-size: 0.9rem; color: var(--muted-text);">
+                    <strong>Session ID:</strong> {{ session_id }}<br>
+                    <small>Reference this ID if you need support</small>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Dog Disease Predictor</h4>
+                    <p>A friendly companion to help you understand your dog's health.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'google_form' %}">Home</a></li>
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="mailto:support@dogpredictor.com">support@dogpredictor.com</a></li>
+                        <li><a href="tel:+639086528527">+63 908 652 8527</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; {{ now|date:"Y" }} Dog Disease Predictor. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

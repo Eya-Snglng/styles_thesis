@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dog Disease Predictor</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}" />
+  </head>
+  <body>
+    <!-- Top contact bar -->
+    <div class="top-contact-bar">
+      <div class="container">
+        <div class="contact-info contact-left">
+          <span class="phone">+63 908 652 8527</span>
+          <span class="email">support@dogpredictor.com</span>
+        </div>
+        <div class="contact-info contact-right">
+          <span class="location">4107 Pet Care St, Dasma City, Cavite</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'google_form' %}"
+          >Dog Disease Predictor</a
+        >
+        <ul class="navbar-nav">
+          <li><a class="nav-link" href="{% url 'google_form' %}">Home</a></li>
+          {% if user.is_authenticated %}
+          <li>
+            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+          </li>
+          {% endif %}
+          <li>
+            <a class="nav-link active" href="{% url 'about' %}">About Us</a>
+          </li>
+          <li><a class="nav-link" href="{% url 'contact' %}">Contact Us</a></li>
+        </ul>
+        <div class="navbar-actions">
+          {% if user.is_authenticated %}
+          <span class="navbar-text">Welcome, {{ user.username }}</span>
+          <a href="{% url 'logout' %}" class="nav-link">Logout</a>
+          {% else %}
+          <a href="{% url 'login' %}" class="nav-link">Login</a>
+          <a href="{% url 'register' %}" class="nav-link">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- Hero section -->
+      <section class="hero-section">
+        <div class="container hero-content">
+          <div class="hero-left">
+            <span class="hero-label">Dog Disease Predictor</span>
+            <h1 class="hero-title">
+              If animals could talk, they'd talk about us!
+            </h1>
+            <p class="hero-description">
+              A soft, friendly health checker for your best friend. Share a few
+              details about your dog and we'll help you understand what their
+              symptoms might be saying.
+            </p>
+            <button
+              class="hero-button"
+              type="button"
+              onclick="document.getElementById('prediction-form').scrollIntoView({ behavior: 'smooth' });"
+            >
+              Start Assessment
+            </button>
+          </div>
+          <div class="hero-right">
+            <div class="hero-frame">
+              <!-- Optional hero image hook; style.css handles the frame -->
+              <!-- <img src="{% static 'dog-hero.png' %}" alt="Happy dog" class="hero-dog"> -->
+              <div class="hero-paw paw-1">🐾</div>
+              <div class="hero-paw paw-2">🐾</div>
+              <div class="hero-paw paw-3">🐾</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logged-in info + form -->
+      <section class="container form-container">
+        <div class="user-info">
+          <strong>You are logged in as thea</strong>
+          <p>
+            Your predictions will be saved to your account and you can download
+            PDF reports.
+          </p>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">Basic Information</h2>
+          <form id="prediction-form">
+            <div class="form-group">
+              <label for="breed" class="required">Dog Breed</label>
+              <select id="breed" required>
+                <option value="">Loading breeds...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="symptoms" class="required"
+                >Symptoms (comma separated)</label
+              >
+              <textarea
+                id="symptoms"
+                rows="4"
+                placeholder="fever, vomiting, lethargy..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="diet">Diet</label>
+              <select id="diet">
+                <option value="">Loading options...</option>
+              </select>
+            </div>
+
+            <button type="submit" class="submit-btn">Predict Disease</button>
+          </form>
+
+          <div id="result"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Simple footer using new design tokens -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h4>Dog Disease Predictor</h4>
+            <p>
+              A friendly companion to help you understand your dog's health.
+            </p>
+          </div>
+          <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="#">Home</a></li>
+              <li><a href="#">Dashboard</a></li>
+              <li><a href="#">About Us</a></li>
+              <li><a href="#">Contact Us</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>Contact</h4>
+            <ul>
+              <li>
+                <a href="mailto:support@dogpredictor.com"
+                  >support@dogpredictor.com</a
+                >
+              </li>
+              <li><a href="tel:+639086528527">+63 908 652 8527</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          &copy; {{ now|date:"Y" }} Dog Disease Predictor. All rights reserved.
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Load all options when page loads
+      async function loadOptions() {
+        try {
+          const response = await fetch("/options/");
+          const data = await response.json();
+
+          // Populate breeds
+          const breedSelect = document.getElementById("breed");
+          if (!breedSelect) return;
+
+          breedSelect.innerHTML = '<option value="">Select Breed</option>';
+          data.breeds.forEach((breed) => {
+            const option = document.createElement("option");
+            option.value = breed;
+            option.textContent = breed;
+            breedSelect.appendChild(option);
+          });
+
+          // Populate other fields as needed
+          console.log("Available options:", data);
+        } catch (error) {
+          console.error("Error loading options:", error);
+        }
+      }
+
+      // Handle form submission
+      const formEl = document.getElementById("prediction-form");
+      if (formEl) {
+        formEl.addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const formData = {
+            breed: document.getElementById("breed").value,
+            symptoms: document
+              .getElementById("symptoms")
+              .value.split(",")
+              .map((s) => s.trim()),
+            // Add other fields your ML model needs
+          };
+
+          try {
+            const response = await fetch("/predict/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            const resultDiv = document.getElementById("result");
+            if (!resultDiv) return;
+
+            if (result.success) {
+              resultDiv.innerHTML = `
+                            <div class="success">
+                                <h3>Prediction Result</h3>
+                                <p><strong>Primary Prediction:</strong> ${
+                                  result.prediction
+                                }</p>
+                                <p><strong>Top Predictions:</strong> ${result.top_predictions.join(
+                                  ", "
+                                )}</p>
+                                <p><strong>Features Used:</strong> ${
+                                  result.features_used
+                                }</p>
+                            </div>
+                        `;
+            } else {
+              resultDiv.innerHTML = `
+                            <div class="error-card">
+                                <h3>Error</h3>
+                                <p>${result.error}</p>
+                            </div>
+                        `;
+            }
+          } catch (error) {
+            const resultDiv = document.getElementById("result");
+            if (!resultDiv) return;
+
+            resultDiv.innerHTML = `
+                        <div class="error-card">
+                            <h3>Network Error</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+          }
+        });
+      }
+
+      // Load options when page loads
+      loadOptions();
+    </script>
+  </body>
+</html>

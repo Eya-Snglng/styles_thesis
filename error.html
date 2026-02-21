@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Error - Dog Disease Prediction</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 600px; 
+            margin: 50px auto; 
+            padding: 20px;
+        }
+        .error-card { 
+            background: #f8d7da; 
+            border: 1px solid #f5c6cb; 
+            border-radius: 8px; 
+            padding: 30px; 
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-card">
+        <h1>❌ Error</h1>
+        <p><strong>Something went wrong:</strong></p>
+        <p>{{ error }}</p>
+        <a href="/" class="btn">Go Back</a>
+    </div>
+</body>
+</html>
